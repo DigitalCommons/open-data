@@ -30,9 +30,11 @@ class RowStamps
   end
 
   # Identifies a row's content, other than its dates, independent of
-  # column order.
+  # column order. A missing field (nil) and an empty one ("") are the same
+  # content: a file this class wrote has bare commas for empty fields, a
+  # freshly converted one quotes them.
   def self.fingerprint(values)
-    Digest::SHA1.digest(strip(values).sort.to_s)
+    Digest::SHA1.digest(strip(values).map { |field, value| [ field, value.to_s ] }.sort.to_s)
   end
 
   def initialize(path, previous_path, at, members, seed)

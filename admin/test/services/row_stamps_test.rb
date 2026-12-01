@@ -37,6 +37,16 @@ class RowStampsTest < ActiveSupport::TestCase
     assert_equal({ added: 1, changed: 1, unchanged: 1, untracked: 0 }, result)
   end
 
+  test "treats a quoted empty field and a missing field as the same content" do
+    # A previous version written by RowStamps has bare commas for empty
+    # fields; a freshly converted file quotes them as "".
+    previous = write("old.csv", "Identifier,Name,Website,Created At,Updated At\n1,One,,2026-10-01T09:00:00Z,2026-10-01T09:00:00Z\n")
+    path = write("new.csv", "Identifier,Name,Website\n1,\"One\",\"\"\n")
+    result = RowStamps.apply(path.to_s, previous_path: previous.to_s, at: T2)
+    assert_equal({ added: 0, changed: 0, unchanged: 1, untracked: 0 }, result)
+    assert_equal "2026-10-01T09:00:00Z", rows(path).first["Updated At"]
+  end
+
   test "replaces stamp columns already in the new file and ignores them when comparing" do
     previous = write("old.csv", "Identifier,Name,Created At,Updated At\n1,One,2026-09-01T00:00:00Z,2026-09-01T00:00:00Z\n")
     path = write("new.csv", "Identifier,Created At,Name,Updated At\n1,x,One,y\n")
