@@ -50,7 +50,7 @@ class DataSourceRunnerTest < ActiveSupport::TestCase
     assert_equal 1, run.rows_added
     assert_equal 0, run.rows_removed
     assert_equal 1, run.rows_changed
-    assert_match(/~ 2: Name/, File.read(run.diff_path))
+    assert_match(/~ 2 \(Two renamed\): Name/, File.read(run.diff_path))
   end
 
   test "stamps converted rows with the run's start time" do
