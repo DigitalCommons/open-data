@@ -6,11 +6,12 @@ class SecretTest < ActiveSupport::TestCase
     assert_equal "PASSWORD__GEOAPIFYAPI_TXT", geoapify.env_var
     assert_equal "Geoapify API key", geoapify.name
     assert_equal "PASSWORD__ACCOUNTS_AIRTABLE_COM_DATA_FACTORY_DOWNLOAD_APIKEY", Secret.definition("airtable").env_var
+    assert_equal "PASSWORD__SERVICES_DOTCOOP_DOWNLOAD_URL", Secret.definition("dotcoop").env_var
   end
 
   test "every secret path in the source configs has a definition" do
     paths = Dir.glob(Rails.root.join("../*/{default,production,staging}.conf")).flat_map do |conf|
-      File.readlines(conf).filter_map { |line| line[/^\s*[A-Z_]*(?:KEY|PASSWORD|PAT|TOKEN)_PATH\s*=\s*(\S+)/, 1] }
+      File.readlines(conf).filter_map { |line| line[/^\s*[A-Z_]*(?:KEY|PASSWORD|PAT|TOKEN|URL)_PATH\s*=\s*(\S+)/, 1] }
     end
     assert_empty paths.uniq - Secret.definitions.map(&:path)
   end
@@ -18,6 +19,7 @@ class SecretTest < ActiveSupport::TestCase
   test "definitions list the sources whose configs use them" do
     assert_includes Secret.definition("airtable").used_by, "owned-by-oxford"
     assert_includes Secret.definition("mapbox").used_by, "powys-eng"
+    assert_equal [ "dotcoop" ], Secret.definition("dotcoop").used_by
   end
 
   test "values are encrypted in the database" do

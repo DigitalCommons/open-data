@@ -91,9 +91,10 @@ deep-adaptation:
 dotcoop:
   description: >-
     The .coop registry's verified registrant directory, a JSON export on Azure
-    blob storage fetched with a time-limited SAS token. NOTE: the token/URL is
-    IP-restricted to prod-2 and dev-2, so downloads fail from other hosts
-    (including this app's server) until DotCoop allow-lists it. The converter
+    blob storage fetched with a time-limited SAS token. The URL is IP-locked
+    and time-limited, so it is kept as the DotCoop download URL secret on the
+    Settings page rather than in the source's config; downloads fail until a
+    URL issued for this server's IP address is saved there. The converter
     shortens tag UUIDs to SIDs, emits generated tag vocabularies, maps
     economic sectors to ICA activity terms via a lookup table, geocodes
     cleaned addresses with Geoapify, and validates OrgID identifiers with a
