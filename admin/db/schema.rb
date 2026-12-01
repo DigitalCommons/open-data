@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_05_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_160000) do
   create_table "data_builder_builds", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "csv_filename"
@@ -62,6 +62,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_05_160000) do
     t.text "diff_summary"
     t.integer "exit_code"
     t.datetime "finished_at"
+    t.integer "geocode_warnings"
     t.text "log"
     t.integer "row_count"
     t.integer "rows_added"

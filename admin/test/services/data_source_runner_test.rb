@@ -94,6 +94,20 @@ class DataSourceRunnerTest < ActiveSupport::TestCase
       "duplicate archive should have been removed"
   end
 
+  test "counts the geocoder's refusals from the convert output" do
+    ENV["SEOD_STUB_GEOCODE_403"] = "3"
+    run = DataSourceRunner.new(new_run).call
+    assert run.succeeded?
+    assert_equal 3, run.geocode_warnings
+  ensure
+    ENV.delete("SEOD_STUB_GEOCODE_403")
+  end
+
+  test "a convert with no geocoder refusals records zero warnings" do
+    run = DataSourceRunner.new(new_run).call
+    assert_equal 0, run.geocode_warnings
+  end
+
   test "exit 100 records no_changes without archiving" do
     ENV["SEOD_STUB_DOWNLOAD_EXIT"] = "100"
     run = DataSourceRunner.new(new_run).call

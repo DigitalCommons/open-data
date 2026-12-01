@@ -8,6 +8,8 @@ class DownloadRun < ApplicationRecord
 
   scope :completed, -> { where(status: %i[succeeded no_changes]) }
 
+  before_destroy :remove_files
+
   # A run whose job died ungracefully (app killed mid-run) stays queued/running
   # forever and blocks its source via DataSource#running?. The runner saves the
   # run after every command, so updated_at is a coarse heartbeat.
@@ -59,6 +61,12 @@ class DownloadRun < ApplicationRecord
   end
 
   private
+
+  # The archive directory and any uploaded file go with the record.
+  def remove_files
+    FileUtils.remove_entry(archive_path) if archive_path.present? && Dir.exist?(archive_path)
+    FileUtils.rm_f(uploaded_file_path) if uploaded_file_path.present?
+  end
 
   def path_in_archive(filename)
     return nil if archive_path.blank?

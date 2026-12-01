@@ -21,6 +21,10 @@
     <% if @run.diff_path %>
       <%= link_to "Download diff", diff_download_run_path(@run), class: "btn btn-outline" %>
     <% end %>
+    <% unless @run.queued? || @run.running? %>
+      <%= button_to "Delete run", download_run_path(@run), method: :delete, class: "btn btn-danger",
+            form: { data: { turbo_confirm: "Delete this run? Its archived files (standard.csv, diff, original data) and its log are removed for good. The next download is compared with the previous archived run instead." } } %>
+    <% end %>
   </div>
 </div>
 
@@ -29,6 +33,7 @@
     <div class="card-head"><h2 id="diff_heading">Differences from previous download</h2></div>
     <div class="card-body">
       <p><%= @run.diff_summary.presence || "No diff recorded." %></p>
+      <%= geocode_warnings_badge(@run) %>
       <% if @run.diff_path %>
         <pre class="log"><%= File.read(@run.diff_path) %></pre>
       <% end %>

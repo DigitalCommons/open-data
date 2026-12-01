@@ -124,6 +124,7 @@
                 <div class="diff-cell">
                   <%= row_changes(run) %>
                   <span class="note"><%= run.diff_summary %></span>
+                  <%= geocode_warnings_badge(run) %>
                   <% if run.diff_path %>
                     <details>
                       <summary>Changed rows</summary>

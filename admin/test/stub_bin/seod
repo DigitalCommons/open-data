@@ -4,6 +4,8 @@
 # Behaviour is controlled by env vars:
 #   SEOD_STUB_DOWNLOAD_EXIT  exit code for `seod download` (default 0; 100 = no new data)
 #   SEOD_STUB_CONVERT_EXIT   exit code for `seod convert` (default 0)
+#   SEOD_STUB_GEOCODE_403    number of "Geocoding API error: 403 Forbidden"
+#                            lines convert prints to stderr (default 0)
 #
 # download: copies next-download.csv into original-data/original.csv
 # convert:  copies original-data/original.csv to generated-data/standard.csv
@@ -21,6 +23,9 @@ case "$1" in
     ec="${SEOD_STUB_CONVERT_EXIT:-0}"
     [ "$ec" != "0" ] && exit "$ec"
     mkdir -p generated-data
+    for ((i = 0; i < ${SEOD_STUB_GEOCODE_403:-0}; i++)); do
+      echo "Geocoding API error: 403 Forbidden" >&2
+    done
     cp original-data/original.csv generated-data/standard.csv
     ;;
   *)

@@ -25,6 +25,51 @@ class DownloadRunsControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", /2 added, 1 removed, 3 changed/
   end
 
+  test "show flags refused geocoding requests" do
+    @run.update!(geocode_warnings: 3)
+    get download_run_path(@run)
+    assert_select ".pill.bad", "3 geocoding warnings. The geocoder was refused; see the log."
+
+    @run.update!(geocode_warnings: 0)
+    get download_run_path(@run)
+    assert_select ".pill.bad", { count: 0, text: /geocoding/ }
+  end
+
+  test "show offers to delete the run behind a confirmation" do
+    get download_run_path(@run)
+    assert_select "form[action=?][method=post]", download_run_path(@run) do
+      assert_select "input[name=_method][value=delete]"
+      assert_select "button", "Delete run"
+    end
+    assert_select "form[data-turbo-confirm*=?]", "Delete this run?"
+  end
+
+  test "destroy removes the run with its archive and uploaded file" do
+    source = data_sources(:alpha)
+    run = archive_standard_csv(source, "Identifier,Name\n1,One\n")
+    incoming = OpenData.downloads_root + source.directory + "incoming"
+    FileUtils.mkdir_p(incoming)
+    upload = incoming + "2026-12-01_120000-data.csv"
+    File.write(upload, "Identifier,Name\n1,One\n")
+    run.update!(triggered_by: :upload, uploaded_file_path: upload.to_s, uploaded_filename: "data.csv")
+    archive = run.archive_path
+
+    delete download_run_path(run)
+    assert_redirected_to data_source_path(source)
+    assert_equal "Run deleted.", flash[:notice]
+    assert_not DownloadRun.exists?(run.id)
+    assert_not Dir.exist?(archive)
+    assert_not File.exist?(upload)
+  end
+
+  test "destroy refuses a run that is in progress" do
+    @run.update!(status: :running)
+    delete download_run_path(@run)
+    assert_redirected_to download_run_path(@run)
+    assert_equal "A run in progress cannot be deleted.", flash[:alert]
+    assert DownloadRun.exists?(@run.id)
+  end
+
   test "standard_csv and diff redirect when not archived" do
     get standard_csv_download_run_path(@run)
     assert_redirected_to download_run_path(@run)

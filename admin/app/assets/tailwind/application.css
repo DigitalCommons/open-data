@@ -110,6 +110,7 @@ h1.title-sm { margin: 0; font-size: clamp(26px, 4vw, 36px); font-weight: 800; le
 .btn-primary { background: var(--accent); color: var(--accent-ink); }
 .btn-primary:hover { background: color-mix(in oklch, var(--accent) 86%, var(--fg)); }
 .btn-outline { background: transparent; border-color: var(--link); color: var(--link); }
+.btn-danger { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
 .btn-outline:hover { background: var(--link); color: var(--on-link); }
 .btn-sm { min-height: 32px; padding: 0 var(--s3); font-size: var(--t-xs); }
 .btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; }

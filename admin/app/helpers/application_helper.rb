@@ -26,6 +26,15 @@ module ApplicationHelper
     content_tag(:span, run.status.humanize.downcase, class: "pill #{STATUS_STYLES.fetch(run.status, 'run')}")
   end
 
+  # Refused geocoding requests during a run's convert, or nil when none.
+  def geocode_warnings_badge(run)
+    count = run.geocode_warnings.to_i
+    return nil if count.zero?
+    text = count == 1 ? "1 geocoding warning. The geocoder was refused; see the log." :
+      "#{count.to_fs(:delimited)} geocoding warnings. The geocoder was refused; see the log."
+    content_tag(:span, text, class: "pill bad")
+  end
+
   def category_badge(project)
     content_tag(:span, project.category_label, class: [ "tag", ("legacy" if project.legacy?) ])
   end

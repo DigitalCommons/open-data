@@ -38,6 +38,7 @@ class DataSourceRunner
     end
 
     return finish(:failed) unless seod("convert").success?
+    run.update!(geocode_warnings: geocode_warnings)
 
     standard_csv = source.source_dir + "generated-data/standard.csv"
     unless standard_csv.file?
@@ -124,6 +125,12 @@ class DataSourceRunner
       env["SEOD_CONFIG"] = "production.conf"
     end
     env
+  end
+
+  # Refused geocoding requests in the convert output, one line each (the
+  # Geocoder gem logs e.g. "Geocoding API error: 403 Forbidden").
+  def geocode_warnings
+    run.log.to_s.scan(/^Geocoding API error/).size
   end
 
   # The name the convert stage reads from original-data/, from the same conf

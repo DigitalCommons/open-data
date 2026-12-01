@@ -37,7 +37,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :download_runs, only: :show do
+  resources :download_runs, only: %i[ show destroy ] do
     member do
       get :standard_csv
       get :diff
