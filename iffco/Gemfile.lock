@@ -1,9 +1,9 @@
 GIT
   remote: https://github.com/DigitalCommons/se-open-data.git
-  revision: 0a34d9eeac8dec06862ea633cd453371bb500bda
-  tag: v2.5.0
+  revision: 23e05135fa87e8e242cae63f69e1c31e15d45747
+  tag: v2.6.1
   specs:
-    se_open_data (2.5.0)
+    se_open_data (2.6.1)
       geocoder (>= 1.8)
       httparty
       i18n
@@ -240,4 +240,4 @@ DEPENDENCIES
   se_open_data!
 
 BUNDLED WITH
-   2.4.10
+  4.0.10

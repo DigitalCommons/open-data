@@ -1,9 +1,9 @@
 GIT
   remote: https://github.com/DigitalCommons/se-open-data.git
-  revision: 4e96d580241fcceadc23146d119f952af1153fc1
-  tag: v2.5.1
+  revision: 23e05135fa87e8e242cae63f69e1c31e15d45747
+  tag: v2.6.1
   specs:
-    se_open_data (2.5.1)
+    se_open_data (2.6.1)
       geocoder (>= 1.8)
       httparty
       i18n
@@ -29,8 +29,6 @@ GEM
     connection_pool (2.5.5)
     csv (3.3.5)
     date (3.5.1)
-    domain_extractor (0.2.8)
-      public_suffix (~> 6.0)
     ebnf (2.6.0)
       base64 (~> 0.2)
       htmlentities (~> 4.3)
@@ -252,8 +250,7 @@ PLATFORMS
   x86_64-linux
 
 DEPENDENCIES
-  domain_extractor
   se_open_data!
 
 BUNDLED WITH
-   2.4.22
+  4.0.10
