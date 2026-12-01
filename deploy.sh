@@ -6,6 +6,10 @@
 # (git-ignored) for next time. Each answer can also be given as an
 # environment variable, which skips the prompt:
 #
+#   DEPLOY_CLI         Cloudron CLI command to run. Default: dcc-cloudron if
+#                      it is on the PATH (a containerised CLI with its own
+#                      logins, so the host CLI can stay logged in elsewhere),
+#                      otherwise cloudron
 #   DEPLOY_SERVER      Cloudron dashboard domain, e.g. my.example.com
 #   DEPLOY_REGISTRY    container registry the image must be pushed to; the
 #                      script refuses to build if the builder is logged in
@@ -17,8 +21,8 @@
 #   DEPLOY_CONFIG      where answers are saved (default: ./.deploy.conf)
 #
 # Needs Cloudron CLI 9 or later, logged in to the server and the registry:
-#   cloudron login my.example.com
-#   cloudron builder login registry.example.com
+#   <cli> login my.example.com
+#   <cli> builder login registry.example.com
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -63,6 +67,9 @@ ask() {
   declare -g "$var=$value"
 }
 
+default_cli=cloudron
+command -v dcc-cloudron >/dev/null 2>&1 && default_cli=dcc-cloudron
+ask DEPLOY_CLI "Cloudron CLI command" "$default_cli"
 ask DEPLOY_SERVER "Cloudron server (dashboard domain)"
 ask DEPLOY_REGISTRY "Container registry"
 ask DEPLOY_REPOSITORY "Image repository in the registry" "opendata"
@@ -70,6 +77,7 @@ ask DEPLOY_LOCATION "App location (domain)"
 ask DEPLOY_TAG "Image tag" "$manifest_version"
 
 cat > "$config" <<CONF
+DEPLOY_CLI=$DEPLOY_CLI
 DEPLOY_SERVER=$DEPLOY_SERVER
 DEPLOY_REGISTRY=$DEPLOY_REGISTRY
 DEPLOY_REPOSITORY=$DEPLOY_REPOSITORY
@@ -77,21 +85,22 @@ DEPLOY_LOCATION=$DEPLOY_LOCATION
 CONF
 
 run() {
-  echo "+ cloudron $*"
-  cloudron "$@"
+  echo "+ $DEPLOY_CLI $*"
+  "$DEPLOY_CLI" "$@"
 }
 
 # The builder pushes to whichever registry it is logged in to, and the
 # Cloudron can only pull from a registry it has credentials for. Make sure
 # the two agree before building anything. Registries compare without
-# scheme or trailing slash.
+# scheme or trailing slash. A CLI run through a pseudo-terminal (a docker
+# wrapper) ends its lines with CRLF, hence the tr.
 bare() { local url="${1#*://}"; echo "${url%/}"; }
 wanted="$(bare "$DEPLOY_REGISTRY")"
-logged_in="$(cloudron builder info 2>/dev/null | sed -n 's/^Registry URL: *//p' | head -1)"
+logged_in="$("$DEPLOY_CLI" builder info 2>/dev/null | tr -d '\r' | sed -n 's/^Registry URL: *//p' | head -1)"
 if [[ "$(bare "$logged_in")" != "$wanted" ]]; then
   echo "The builder is logged in to ${logged_in:-no registry}, but $DEPLOY_LOCATION on $DEPLOY_SERVER pulls from https://$wanted." >&2
   echo "Building now would push the image where that Cloudron cannot fetch it. Log in to the right registry first:" >&2
-  echo "  cloudron builder login https://$wanted" >&2
+  echo "  $DEPLOY_CLI builder login https://$wanted" >&2
   exit 1
 fi
 

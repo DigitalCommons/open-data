@@ -6,6 +6,10 @@
 echo "$*" >> "${CLOUDRON_STUB_LOG:?}"
 case "$*" in
   *" list"|list) printf '%s\n' "${CLOUDRON_STUB_APPS:-}" ;;
-  "builder info") printf 'Registry URL: %s\nUsername: stub\n' "${CLOUDRON_STUB_REGISTRY:-https://registry.example.com}" ;;
+  "builder info")
+    # CLOUDRON_STUB_CRLF mimics a CLI run through a pseudo-terminal, which
+    # ends lines with CRLF.
+    nl=$'\n'; [[ -n "${CLOUDRON_STUB_CRLF:-}" ]] && nl=$'\r\n'
+    printf 'Registry URL: %s%sUsername: stub%s' "${CLOUDRON_STUB_REGISTRY:-https://registry.example.com}" "$nl" "$nl" ;;
 esac
 exit 0

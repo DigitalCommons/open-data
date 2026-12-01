@@ -53,9 +53,38 @@ class DeployScriptTest < ActiveSupport::TestCase
     assert status.success?, @output
   end
 
+  test "uses the Cloudron CLI named by DEPLOY_CLI" do
+    status = run_script(env: { "DEPLOY_CLI" => "dcc-cloudron" })
+    assert status.success?, @output
+    assert_includes calls, "dcc-cloudron builder info"
+    assert_includes calls, "dcc-cloudron builder build --repository opendata --tag #{VERSION}"
+    assert_includes calls, "dcc-cloudron --server my.example.com install --location data.example.com --last-build"
+    assert_not calls.any? { |c| c.start_with?("builder", "--server") }, "the plain cloudron CLI must not be called"
+  end
+
+  test "prefers a dcc-cloudron wrapper on the PATH when DEPLOY_CLI is not set" do
+    status = run_script(env: { "DEPLOY_CLI" => nil })
+    assert status.success?, @output
+    assert_includes calls, "dcc-cloudron builder build --repository opendata --tag #{VERSION}"
+    assert_includes File.read(@config), "DEPLOY_CLI=dcc-cloudron"
+  end
+
+  test "names the chosen CLI in the registry login hint and copes with CRLF output" do
+    status = run_script(env: { "DEPLOY_CLI" => "dcc-cloudron", "CLOUDRON_STUB_REGISTRY" => "https://registry.elsewhere.net", "CLOUDRON_STUB_CRLF" => "1" })
+    assert_not status.success?
+    assert_includes @output, "dcc-cloudron builder login https://registry.example.com"
+    assert_includes @output, "logged in to https://registry.elsewhere.net,"
+  end
+
+  test "a wrapper printing CRLF line endings still passes the registry check" do
+    status = run_script(env: { "CLOUDRON_STUB_CRLF" => "1" })
+    assert status.success?, @output
+  end
+
   test "saves the answers for the next run" do
     run_script
     saved = File.read(@config)
+    assert_includes saved, "DEPLOY_CLI=cloudron"
     assert_includes saved, "DEPLOY_SERVER=my.example.com"
     assert_includes saved, "DEPLOY_REGISTRY=registry.example.com"
     assert_includes saved, "DEPLOY_REPOSITORY=opendata"
@@ -77,6 +106,7 @@ class DeployScriptTest < ActiveSupport::TestCase
       "CLOUDRON_STUB_LOG" => @log,
       "CLOUDRON_STUB_APPS" => apps,
       "DEPLOY_CONFIG" => @config,
+      "DEPLOY_CLI" => "cloudron",
       "DEPLOY_SERVER" => "my.example.com",
       "DEPLOY_REGISTRY" => "registry.example.com",
       "DEPLOY_REPOSITORY" => "opendata",
