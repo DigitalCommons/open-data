@@ -8,8 +8,11 @@ class RowStamps
   # with prod-2-data/import.rb is dated by the original file's modified
   # time recorded in its meta.json; others by the run's start time.
   class Backfill
-    def initialize(source)
+    # With force, a latest download that already carries dates is replayed
+    # and re-dated anyway, which repairs dates stamped wrongly.
+    def initialize(source, force: false)
       @source = source
+      @force = force
     end
 
     # :stamped, :already_stamped or :no_downloads
@@ -17,7 +20,7 @@ class RowStamps
       runs = @source.download_runs.succeeded.order(:created_at).select(&:standard_csv_path)
       return :no_downloads if runs.empty?
       latest = runs.last.standard_csv_path
-      return :already_stamped if (CSV.open(latest, &:readline) & COLUMNS).any?
+      return :already_stamped if !@force && (CSV.open(latest, &:readline) & COLUMNS).any?
 
       Dir.mktmpdir do |dir|
         previous = nil

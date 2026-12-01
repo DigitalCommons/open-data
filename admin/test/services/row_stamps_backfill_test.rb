@@ -40,6 +40,16 @@ class RowStampsBackfillTest < ActiveSupport::TestCase
     assert_equal [ "2025-06-22T16:35:24Z" ] * 2, stamps(run)["1"]
   end
 
+  test "with force, replays the archives even when the latest download is stamped" do
+    t1 = Time.utc(2026, 10, 1, 8)
+    t2 = Time.utc(2026, 10, 2, 8)
+    archived("Identifier,Name\n1,One\n", t1)
+    latest = archived("Identifier,Name,Created At,Updated At\n1,One,#{t2.iso8601},#{t2.iso8601}\n", t2)
+
+    assert_equal :stamped, RowStamps::Backfill.new(@source, force: true).call
+    assert_equal [ t1.iso8601, t1.iso8601 ], stamps(latest)["1"]
+  end
+
   test "leaves a source alone when its latest download is already stamped" do
     archived("Identifier,Name,Created At,Updated At\n1,One,2026-01-01T00:00:00Z,2026-01-01T00:00:00Z\n", Time.utc(2026, 10, 1))
     assert_equal :already_stamped, RowStamps::Backfill.new(@source).call
