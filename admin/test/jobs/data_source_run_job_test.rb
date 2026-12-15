@@ -17,4 +17,13 @@ class DataSourceRunJobTest < ActiveJob::TestCase
     assert run.reload.succeeded?, "log: #{run.log}"
     assert source.reload.last_downloaded_at.present?
   end
+
+  test "runs of different sources share one concurrency key" do
+    alpha = data_sources(:alpha).download_runs.create!(status: :queued, triggered_by: :manual)
+    other = DataSource.where.not(id: data_sources(:alpha).id).first
+    beta = other.download_runs.create!(status: :queued, triggered_by: :manual)
+
+    assert_equal DataSourceRunJob.new(alpha).concurrency_key,
+                 DataSourceRunJob.new(beta).concurrency_key
+  end
 end
