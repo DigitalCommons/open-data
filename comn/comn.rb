@@ -11,6 +11,10 @@ require_relative "../lib/standard_csv"
 module Comn
   VOCABS_URL = "https://dev.vocabs.digitalcommons.coop/essglobal/2.1/html-content/essglobal.html".freeze
 
+  # Minnesota as [west, south, east, north], the same box as the co-minnesota
+  # submap, so an ambiguous address cannot resolve to another state
+  GEOCODER_OPTIONS = { bbox: [-97.5, 43.2, -89, 49.5] }.freeze
+
   VOCAB_COLUMNS = {
     "aci" => "Activities",
     "os" => "Organisational Structure",

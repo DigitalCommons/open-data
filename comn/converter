@@ -12,6 +12,7 @@
 require_relative "../lib/converter_support"
 require_relative "comn"
 
-exit(ConverterSupport.run(cache_path: File.join(__dir__, "cache", "geocodes.csv")) do |rows, geocoder|
+exit(ConverterSupport.run(cache_path: File.join(__dir__, "cache", "geocodes.csv"),
+                          **Comn::GEOCODER_OPTIONS) do |rows, geocoder|
   Comn.convert(rows, geocoder, Comn.vocabs)
 end)

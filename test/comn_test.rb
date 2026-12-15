@@ -1,4 +1,5 @@
 require "minitest/autorun"
+require "tmpdir"
 require_relative "../comn/comn"
 
 class ComnTest < Minitest::Test
@@ -131,6 +132,20 @@ class ComnTest < Minitest::Test
 
     assert_empty out
     assert_equal [["Seward Co-op", "no result from Mapbox"]], fails
+  end
+
+  def test_geocoding_is_restricted_to_minnesota
+    http = lambda do |uri|
+      @uri = uri
+      [200, '{"features":[]}']
+    end
+    Dir.mktmpdir do |dir|
+      geocoder = MapboxGeocoder.new(cache: GeocodeCache.new(File.join(dir, "geocodes.csv")),
+                                    token: "t", http: http, **Comn::GEOCODER_OPTIONS)
+      geocoder.geocode(QUERY)
+    end
+
+    assert_match(/&bbox=-97.5,43.2,-89,49.5\z/, @uri.to_s)
   end
 
   def test_no_rows_gives_no_output
