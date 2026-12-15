@@ -1,9 +1,9 @@
-## Co-Minnesota
+## CoMinnesota
 
 This map shows cooperative organisations in Minnesota, collected by
-Co-Minnesota. It is a view of the Co-op World Map showing only
-Co-Minnesota data.
+CoMinnesota. It is a view of the Co-op World Map showing only
+CoMinnesota data.
 
-*(Placeholder text - to be replaced by Co-Minnesota before launch.)*
+*(Placeholder text - to be replaced by CoMinnesota before launch.)*
 
 ---
